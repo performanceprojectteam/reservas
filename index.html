@@ -250,6 +250,10 @@
           <label class="campo" for="casa">Número de casa en Playa Blanca</label>
           <input type="text" id="casa" autocomplete="off" placeholder="Ej. Casa 123">
         </div>
+        <div id="campo-procedencia">
+          <label class="campo" for="procedencia">¿De dónde vienes y quién te trajo?</label>
+          <input type="text" id="procedencia" autocomplete="off" placeholder="Ej. Vengo de Lima, me trajo María">
+        </div>
         <label class="campo" for="celular">Celular</label>
         <input type="tel" id="celular" inputmode="tel" autocomplete="tel" placeholder="9XX XXX XXX">
         <label class="campo" for="correo">Correo</label>
@@ -378,6 +382,7 @@ function elegirTipo(nuevoTipo) {
   document.getElementById('tipo-invitado').classList.toggle('activo', tipo === 'invitado');
   document.getElementById('tipo-socio').classList.toggle('activo', tipo === 'socio');
   document.getElementById('campo-casa').classList.toggle('oculto', tipo !== 'socio');
+  document.getElementById('campo-procedencia').classList.toggle('oculto', tipo !== 'invitado');
   dibujarPlanes();
   actualizarBotonReserva();
 }
@@ -533,6 +538,7 @@ function enviarReserva(confirmarInvitado) {
     nombre: document.getElementById('nombre').value.trim(),
     dni: document.getElementById('dni').value.trim(),
     casa: document.getElementById('casa').value.trim(),
+    procedencia: document.getElementById('procedencia').value.trim(),
     celular: document.getElementById('celular').value.trim(),
     email: document.getElementById('correo').value.trim(),
     tipo: tipo,
