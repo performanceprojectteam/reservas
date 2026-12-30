@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance Project — Summer Sports Club</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --navy: #173A4F;
+    --navy-oscuro: #102C3D;
+    --crema: #FAF6EF;
+    --naranja: #B6532B;
+    --texto: #22333E;
+    --suave: #6B7E8B;
+    --borde: #E7DFD2;
+    --verde: #1E7B4F;
+    --rojo: #B3261E;
+  }
+  body {
+    margin: 0; background: var(--crema); color: var(--texto);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  .contenedor { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; }
+  .eyebrow {
+    color: var(--naranja); font-size: 12px; font-weight: 700;
+    letter-spacing: 2.5px; text-transform: uppercase; margin: 0;
+  }
+  h1 {
+    font-family: "Arial Narrow", "Helvetica Neue Condensed", Arial, sans-serif;
+    color: var(--navy); font-size: 42px; line-height: 0.98; letter-spacing: 0.5px;
+    margin: 8px 0 4px; text-transform: uppercase; font-weight: 800;
+  }
+  .marca {
+    color: var(--navy); font-weight: 800; letter-spacing: 2px; font-size: 14px;
+    text-transform: uppercase; margin: 0;
+  }
+  .subtitulo { color: var(--suave); margin: 6px 0 0; font-size: 15px; }
+  .tabs {
+    display: flex; background: #EFE7D8; border-radius: 999px; padding: 4px; margin: 22px 0 6px;
+  }
+  .tabs button {
+    flex: 1; border: 0; background: transparent; padding: 12px 8px; border-radius: 999px;
+    font-size: 16px; font-weight: 700; color: var(--navy); cursor: pointer;
+  }
+  .tabs button.activa { background: var(--navy); color: #fff; }
+  h2 {
+    font-family: "Arial Narrow", Arial, sans-serif; color: var(--navy);
+    font-size: 24px; text-transform: uppercase; letter-spacing: 0.5px;
+    margin: 28px 0 4px;
+  }
+  .ayuda { color: var(--suave); font-size: 14px; margin: 0 0 14px; line-height: 1.45; }
+  .tarjeta {
+    background: #fff; border: 1px solid var(--borde); border-radius: 18px;
+    padding: 18px; margin-bottom: 14px;
+  }
+  .segmentado { display: flex; gap: 8px; margin-bottom: 14px; }
+  .segmentado button {
+    flex: 1; padding: 13px 6px; border-radius: 14px; border: 2px solid var(--borde);
+    background: #fff; font-size: 15px; font-weight: 700; color: var(--navy); cursor: pointer;
+  }
+  .segmentado button.activo { border-color: var(--navy); background: var(--navy); color: #fff; }
+  .segmentado small { display: block; font-weight: 500; font-size: 12px; margin-top: 2px; opacity: 0.85; }
+  .planes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .plan {
+    background: #fff; border: 2px solid var(--borde); border-radius: 18px;
+    padding: 16px 14px; text-align: left; cursor: pointer; width: 100%;
+  }
+  .plan.activo { border-color: var(--navy); box-shadow: 0 0 0 1px var(--navy); }
+  .plan .nombre { font-weight: 800; color: var(--navy); font-size: 17px; text-transform: uppercase; }
+  .plan .precio { font-size: 30px; font-weight: 800; color: var(--navy); margin: 6px 0 2px; }
+  .plan .por-clase { color: var(--naranja); font-weight: 700; font-size: 13px; }
+  .plan .venta { color: var(--suave); font-size: 12px; margin-top: 6px; }
+  .plan:disabled { opacity: 0.45; cursor: not-allowed; }
+  .fechas {
+    display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 12px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .fechas::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; width: 62px; padding: 10px 0; border-radius: 16px; text-align: center;
+    border: 2px solid var(--borde); background: #fff; color: var(--navy); cursor: pointer;
+  }
+  .chip .dia { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--suave); }
+  .chip .num { display: block; font-size: 21px; font-weight: 800; line-height: 1.15; }
+  .chip .mes { display: block; font-size: 11px; color: var(--suave); text-transform: uppercase; }
+  .chip.activo { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .chip.activo .dia, .chip.activo .mes { color: #C9D6DF; }
+  .chip .punto { display: block; height: 6px; font-size: 6px; color: var(--naranja); }
+  .clase {
+    display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+    background: #fff; border: 2px solid var(--borde); border-radius: 16px;
+    padding: 15px 16px; margin-bottom: 10px; cursor: pointer;
+  }
+  .clase .hora { font-weight: 800; color: var(--navy); font-size: 17px; min-width: 52px; }
+  .clase .info { flex: 1; }
+  .clase .nombre { font-weight: 700; font-size: 16px; color: var(--texto); }
+  .clase .cupos { color: var(--suave); font-size: 13px; margin-top: 2px; }
+  .clase .cupos.pocos { color: var(--naranja); font-weight: 700; }
+  .clase .check {
+    width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--borde);
+    display: flex; align-items: center; justify-content: center; color: #fff;
+    font-weight: 800; flex: 0 0 auto;
+  }
+  .clase.elegida { border-color: var(--navy); background: #EEF3F6; }
+  .clase.elegida .check { background: var(--navy); border-color: var(--navy); }
+  .clase:disabled { opacity: 0.45; cursor: not-allowed; }
+  label.campo { display: block; font-weight: 700; color: var(--navy); font-size: 14px; margin: 14px 0 6px; }
+  input[type="text"], input[type="email"], input[type="tel"] {
+    width: 100%; padding: 14px; border: 2px solid var(--borde); border-radius: 14px;
+    font-size: 16px; background: #fff; color: var(--texto);
+  }
+  input:focus { outline: none; border-color: var(--navy); }
+  .check-salud { display: flex; gap: 10px; align-items: flex-start; margin: 18px 0; font-size: 14px; line-height: 1.45; }
+  .check-salud input { width: 22px; height: 22px; flex: 0 0 auto; margin-top: 1px; accent-color: var(--navy); }
+  .cta {
+    display: block; width: 100%; background: var(--navy); color: #fff; border: 0;
+    padding: 17px; border-radius: 16px; font-size: 17px; font-weight: 800; cursor: pointer;
+  }
+  .cta:disabled { background: #9DB2C0; cursor: not-allowed; }
+  .cta.naranja { background: var(--naranja); }
+  .cta.secundario { background: #fff; color: var(--navy); border: 2px solid var(--navy); }
+  .error {
+    background: #FDECEA; color: var(--rojo); border: 1px solid #F3C6C2;
+    padding: 13px 15px; border-radius: 14px; font-size: 14px; line-height: 1.45; margin: 14px 0;
+  }
+  .aviso {
+    background: #FFF4E5; color: #7A4A12; border: 1px solid #F0D9AE;
+    padding: 13px 15px; border-radius: 14px; font-size: 14px; line-height: 1.5; margin: 14px 0;
+  }
+  .codigo-grande {
+    font-size: 40px; font-weight: 800; letter-spacing: 3px; color: var(--navy);
+    text-align: center; margin: 10px 0; font-family: "Arial Narrow", Arial, sans-serif;
+  }
+  .dato { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--borde); font-size: 15px; }
+  .dato:last-child { border-bottom: 0; }
+  .dato b { color: var(--navy); text-align: right; }
+  .reserva-item {
+    display: flex; align-items: center; gap: 10px; padding: 13px 0; border-bottom: 1px solid var(--borde);
+  }
+  .reserva-item:last-child { border-bottom: 0; }
+  .reserva-item .info { flex: 1; }
+  .reserva-item .nombre { font-weight: 700; }
+  .reserva-item .detalle { color: var(--suave); font-size: 13px; margin-top: 2px; }
+  .etiqueta {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+    padding: 4px 8px; border-radius: 999px; background: #E8F3EC; color: var(--verde);
+  }
+  .etiqueta.cancelada, .etiqueta.liberada { background: #F1E9DC; color: var(--suave); }
+  .btn-cancelar {
+    background: #fff; border: 2px solid var(--rojo); color: var(--rojo); font-weight: 700;
+    padding: 9px 12px; border-radius: 12px; cursor: pointer; font-size: 13px;
+  }
+  .saldo { font-size: 17px; color: var(--navy); }
+  .saldo b { font-size: 26px; }
+  .oculto { display: none !important; }
+  .cargando { text-align: center; color: var(--suave); padding: 60px 0; font-size: 16px; }
+  .pie { color: var(--suave); font-size: 13px; text-align: center; margin-top: 34px; line-height: 1.6; }
+
+  /* ===== Performance Project brand (referencia Sandra) ===== */
+  :root { --navy:#fff; --crema:#06222e; --naranja:#9fd8e8; --texto:#fff; --suave:#b9d4dd; --borde:rgba(255,255,255,.55); }
+  body { background: radial-gradient(120% 60% at 70% 0%, #14607a 0%, #0a3d52 45%, #041a24 100%); background-attachment: fixed; color:#fff; }
+  .marca { color:#fff; text-transform:lowercase; letter-spacing:-.5px; font-size:30px; font-weight:800; line-height:1.02; }
+  .marca .arco { display:inline-block; transform:translateY(2px); }
+  .eyebrow { color:#9fd8e8; font-family:ui-monospace,Menlo,monospace; letter-spacing:2px; margin-top:14px; }
+  h1 { color:#fff; text-transform:none; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; font-weight:300; font-size:44px; letter-spacing:-1px; }
+  .tagline { font-family:ui-monospace,Menlo,monospace; text-transform:uppercase; letter-spacing:1px; font-size:15px; margin:10px 0 0; color:#fff; }
+  .subtitulo,.ayuda,.pie { color:#b9d4dd; }
+  h2 { color:#fff; font-family:ui-monospace,Menlo,monospace; font-weight:500; text-transform:uppercase; font-size:19px; letter-spacing:.5px; }
+  .tabs { background:transparent; border:1px solid rgba(255,255,255,.55); }
+  .tabs button { color:#fff; }
+  .tabs button.activa { background:#fff; color:#06222e; }
+  .tarjeta,.plan,.clase,.chip,.segmentado button { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.55); color:#fff; border-radius:22px; }
+  .plan.activo,.clase.elegida,.chip.activo,.segmentado button.activo { background:#fff; color:#06222e; border-color:#fff; box-shadow:none; }
+  .plan .nombre,.plan .precio,.clase .hora,.clase .nombre,label.campo,.codigo-grande,.dato b,.saldo { color:inherit; }
+  .plan.activo .nombre,.plan.activo .precio,.clase.elegida .hora,.clase.elegida .nombre,.chip.activo .dia,.chip.activo .mes { color:#06222e; }
+  .plan .por-clase { color:#9fd8e8; font-family:ui-monospace,Menlo,monospace; }
+  .plan.activo .por-clase { color:#0a5a74; }
+  .plan .venta,.clase .cupos,.chip .dia,.chip .mes,.reserva-item .detalle { color:#b9d4dd; }
+  .plan.activo .venta,.clase.elegida .cupos { color:#3d6070; }
+  .clase .check { border-color:rgba(255,255,255,.55); }
+  .clase.elegida .check { background:#06222e; border-color:#06222e; color:#fff; }
+  input[type="text"],input[type="email"],input[type="tel"] { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.55); color:#fff; border-radius:16px; }
+  input::placeholder { color:#8fb4c2; }
+  input:focus { border-color:#fff; }
+  .check-salud input { accent-color:#fff; }
+  .cta { background:#fff; color:#06222e; border-radius:999px; }
+  .cta:disabled { background:rgba(255,255,255,.35); color:#06222e; }
+  .cta.naranja { background:#fff; color:#06222e; }
+  .cta.secundario { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.7); }
+  .error { background:rgba(255,90,80,.15); color:#ffd7d4; border-color:rgba(255,140,130,.6); }
+  .aviso { background:rgba(159,216,232,.14); color:#e6f5fa; border-color:rgba(159,216,232,.55); }
+  .dato,.reserva-item { border-bottom-color:rgba(255,255,255,.25); }
+  .etiqueta { background:rgba(120,230,180,.18); color:#a9f0c9; }
+  .etiqueta.cancelada,.etiqueta.liberada { background:rgba(255,255,255,.14); color:#b9d4dd; }
+  .btn-cancelar { background:transparent; border:1px solid rgba(255,140,130,.8); color:#ffb3ad; border-radius:999px; }
+  .cargando { color:#b9d4dd; }
+  .yape-box { background:linear-gradient(135deg,#742384 0%,#5b1a6e 100%); border:2px solid #00c2cb; border-radius:22px; padding:20px; margin:16px 0; text-align:center; box-shadow:0 10px 30px rgba(116,35,132,.45); }
+  .yape-logo { display:inline-block; background:#fff; color:#742384; font-weight:900; font-style:italic; font-size:30px; letter-spacing:-1px; padding:4px 20px 8px; border-radius:16px; line-height:1.1; }
+  .yape-box .yape-titulo { font-family:ui-monospace,Menlo,monospace; text-transform:uppercase; letter-spacing:2px; font-size:14px; margin:14px 0 4px; color:#bff3f6; }
+  .yape-numero { font-size:42px; font-weight:900; letter-spacing:2px; line-height:1.1; color:#fff; }
+  .yape-titular { font-size:18px; font-weight:700; margin-top:4px; color:#fff; }
+  .yape-nota { font-size:14px; color:#e9d5f2; margin-top:8px; }
+  .yape-copiar { margin-top:14px; background:#00c2cb; color:#06222e; border:0; border-radius:999px; padding:12px 26px; font-size:16px; font-weight:800; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <p class="marca"><span class="arco">◠</span> performance<br>project<sup>©</sup></p>
+  <p class="eyebrow" id="eyebrow">Verano 2027 · Playa Blanca, Asia</p>
+  <h1 id="titulo">Summer Sports Club.</h1>
+  <p class="subtitulo" id="subtitulo">Del 8 de enero al 28 de febrero · 50 minutos por clase</p>
+  <p class="tagline">You are the project</p>
+
+  <div id="cargando" class="cargando">Cargando clases…</div>
+
+  <div id="app" class="oculto">
+    <div class="tabs">
+      <button id="tab-reservar" class="activa" onclick="mostrarTab('reservar')">Reservar</button>
+      <button id="tab-codigo" onclick="mostrarTab('codigo')">Tengo un código</button>
+    </div>
+
+    <!-- ============ TAB RESERVAR ============ -->
+    <div id="panel-reservar">
+      <h2>1 · Elige tu plan</h2>
+      <p class="ayuda">¿Eres socio de Playa Blanca? El precio de socio es S/ 50 por clase y se verifica con tu DNI.</p>
+      <div class="segmentado">
+        <button id="tipo-invitado" class="activo" onclick="elegirTipo('invitado')">Invitado<small>precio regular</small></button>
+        <button id="tipo-socio" onclick="elegirTipo('socio')">Socio PB<small>S/ 50 por clase</small></button>
+      </div>
+      <div class="planes" id="planes"></div>
+      <p class="ayuda" style="margin-top:12px">
+        Elige algunas clases ahora y reserva el resto después con tu código.
+        Todos los planes vencen el 28 de febrero.
+      </p>
+
+      <h2>2 · Elige tus clases</h2>
+      <p class="ayuda" id="ayuda-clases">Primero elige tu plan.</p>
+      <div class="fechas" id="fechas"></div>
+      <div id="clases"></div>
+
+      <h2>3 · Tus datos</h2>
+      <div class="tarjeta">
+        <label class="campo" for="nombre" style="margin-top:0">Nombre y apellido</label>
+        <input type="text" id="nombre" autocomplete="name" placeholder="Ej. María Torres">
+        <label class="campo" for="dni">DNI</label>
+        <input type="text" id="dni" inputmode="numeric" maxlength="12" placeholder="8 dígitos">
+        <label class="campo" for="celular">Celular</label>
+        <input type="tel" id="celular" inputmode="tel" autocomplete="tel" placeholder="9XX XXX XXX">
+        <label class="campo" for="correo">Correo</label>
+        <input type="email" id="correo" autocomplete="email" placeholder="tucorreo@gmail.com">
+        <label class="campo" for="promo">Código promocional (opcional)</label>
+        <input type="text" id="promo" autocomplete="off" placeholder="Ej. MARCHA BLANCA">
+        <label class="check-salud">
+          <input type="checkbox" id="salud">
+          <span>Declaro que estoy en condiciones de salud para entrenar y acepto la
+          política de cancelación: puedo cancelar hasta 12 horas antes de la clase
+          y el crédito vuelve a mi saldo; después de ese plazo el crédito se pierde.</span>
+        </label>
+      </div>
+
+      <div id="error-reserva"></div>
+      <div id="confirmar-invitado"></div>
+      <button class="cta" id="btn-reservar" onclick="enviarReserva(false)" disabled>Elige tu plan y tus clases</button>
+      <p class="ayuda" style="margin-top:12px; text-align:center">
+        Al reservar te llega un correo con tu código y las instrucciones de pago por Yape.
+        Tienes 12 horas para pagar o el cupo se libera.
+      </p>
+    </div>
+
+    <!-- ============ CONFIRMACIÓN ============ -->
+    <div id="panel-confirmacion" class="oculto"></div>
+
+    <!-- ============ TAB CÓDIGO ============ -->
+    <div id="panel-codigo" class="oculto">
+      <h2>Tu código de reserva</h2>
+      <p class="ayuda">Escribe el código que te llegó por correo (ej. PP-XXXX) y tu DNI
+      para ver tu saldo, reservar más clases o cancelar.</p>
+      <div class="tarjeta">
+        <label class="campo" for="codigo" style="margin-top:0">Código</label>
+        <input type="text" id="codigo" placeholder="PP-XXXX" style="text-transform:uppercase">
+        <label class="campo" for="dni-codigo">DNI</label>
+        <input type="text" id="dni-codigo" inputmode="numeric" maxlength="12" placeholder="8 dígitos">
+      </div>
+      <div id="error-codigo"></div>
+      <button class="cta" id="btn-buscar" onclick="buscarCodigo()">Ver mi reserva</button>
+      <div id="detalle-codigo"></div>
+    </div>
+
+    <p class="pie">Performance Project · Summer Sports Club<br>Playa Blanca, Asia · Verano 2027</p>
+  </div>
+</div>
+<script>
+var catalogo = null;
+var tipo = 'invitado';
+var planElegido = null;
+var clasesElegidas = {};      // id -> true (compra nueva)
+var fechaElegida = null;
+var compraCodigo = null;      // resumen de compra en tab código
+var clasesExtra = {};         // id -> true (reservar más con código)
+var fechaExtra = null;
+
+function esc(texto) {
+  return String(texto == null ? '' : texto)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+var API = 'https://script.google.com/macros/s/AKfycbyPFO9K8gdbNC5TuTHNe-XviuVR_FBNnt5hx8ll8PF4T3JApgsqi-fbMF7Da8cD7puF/exec';
+function llamar(funcion, argumentos, alOk, alError) {
+  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ funcion: funcion, argumentos: argumentos }) })
+    .then(function (r) { return r.json(); })
+    .then(alOk)
+    .catch(function (e) {
+      alError('Hubo un problema de conexión. Inténtalo de nuevo. (' + e.message + ')');
+    });
+}
+
+function mostrarError(idContenedor, mensaje) {
+  document.getElementById(idContenedor).innerHTML =
+    mensaje ? '<div class="error">' + esc(mensaje) + '</div>' : '';
+}
+
+function mostrarTab(tab) {
+  document.getElementById('tab-reservar').classList.toggle('activa', tab === 'reservar');
+  document.getElementById('tab-codigo').classList.toggle('activa', tab === 'codigo');
+  document.getElementById('panel-reservar').classList.toggle('oculto', tab !== 'reservar');
+  document.getElementById('panel-confirmacion').classList.add('oculto');
+  document.getElementById('panel-codigo').classList.toggle('oculto', tab !== 'codigo');
+  window.scrollTo(0, 0);
+}
+
+// ------------------------------------------------------------------ carga
+function cargarCatalogo() {
+  llamar('getCatalog', [], function (datos) {
+    catalogo = datos;
+    /* logo de marca fijo en el HTML */
+    document.getElementById('eyebrow').textContent = datos.eyebrow + ' · ' + datos.lugar;
+    document.getElementById('titulo').textContent = datos.titulo;
+    document.getElementById('subtitulo').textContent = datos.fechasTexto;
+    if (!fechaElegida) fechaElegida = primeraFechaDisponible();
+    if (!fechaExtra) fechaExtra = fechaElegida;
+    document.getElementById('cargando').classList.add('oculto');
+    document.getElementById('app').classList.remove('oculto');
+    dibujarPlanes();
+    dibujarSelectorClases('fechas', 'clases', fechaElegida, clasesElegidas, 'compra');
+    actualizarBotonReserva();
+    if (compraCodigo) dibujarDetalleCodigo();
+  }, function (mensaje) {
+    document.getElementById('cargando').textContent = mensaje;
+  });
+}
+
+function primeraFechaDisponible() {
+  for (var i = 0; i < catalogo.clases.length; i++) {
+    if (!catalogo.clases[i].pasada) return catalogo.clases[i].fecha;
+  }
+  return catalogo.clases.length ? catalogo.clases[0].fecha : null;
+}
+
+function fechasUnicas() {
+  var vistas = {}, fechas = [];
+  catalogo.clases.forEach(function (c) {
+    if (!vistas[c.fecha]) { vistas[c.fecha] = c; fechas.push(c); }
+  });
+  return fechas;
+}
+
+// ------------------------------------------------------------------ planes
+function elegirTipo(nuevoTipo) {
+  tipo = nuevoTipo;
+  document.getElementById('tipo-invitado').classList.toggle('activo', tipo === 'invitado');
+  document.getElementById('tipo-socio').classList.toggle('activo', tipo === 'socio');
+  dibujarPlanes();
+  actualizarBotonReserva();
+}
+
+function precioPlan(plan) {
+  return tipo === 'socio' ? plan.precioSocio : plan.precioInvitado;
+}
+
+function dibujarPlanes() {
+  var html = catalogo.planes.map(function (plan) {
+    var precio = precioPlan(plan);
+    var porClase = Math.round((precio / plan.creditos) * 100) / 100;
+    var porClaseTexto = porClase % 1 === 0 ? porClase : porClase.toFixed(2);
+    var activa = planElegido && planElegido.id === plan.id;
+    return '<button class="plan' + (activa ? ' activo' : '') + '"' +
+      (plan.enVenta ? '' : ' disabled') +
+      ' onclick="elegirPlan(\'' + plan.id + '\')">' +
+      '<div class="nombre">' + esc(plan.nombre) + '</div>' +
+      '<div class="precio">S/ ' + precio + '</div>' +
+      '<div class="por-clase">S/ ' + porClaseTexto + ' por clase</div>' +
+      '<div class="venta">' + (plan.enVenta
+        ? 'A la venta hasta el ' + textoFechaCorta(plan.ventaHasta)
+        : 'Ya no está a la venta') + '</div></button>';
+  }).join('');
+  document.getElementById('planes').innerHTML = html;
+}
+
+function textoFechaCorta(fecha) {
+  var meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  var p = fecha.split('-');
+  return Number(p[2]) + ' ' + meses[Number(p[1]) - 1];
+}
+
+function elegirPlan(id) {
+  planElegido = null;
+  catalogo.planes.forEach(function (p) { if (p.id === id) planElegido = p; });
+  // Si ya había más clases elegidas que créditos, recortar.
+  var elegidas = Object.keys(clasesElegidas);
+  if (elegidas.length > planElegido.creditos) {
+    clasesElegidas = {};
+    elegidas.slice(0, planElegido.creditos).forEach(function (cid) { clasesElegidas[cid] = true; });
+  }
+  dibujarPlanes();
+  dibujarSelectorClases('fechas', 'clases', fechaElegida, clasesElegidas, 'compra');
+  actualizarBotonReserva();
+}
+
+// ------------------------------------------------------------- clases
+function dibujarSelectorClases(idFechas, idClases, fechaSel, elegidas, modo) {
+  var chips = fechasUnicas().map(function (c) {
+    var tieneElegida = catalogo.clases.some(function (cl) {
+      return cl.fecha === c.fecha && elegidas[cl.id];
+    });
+    return '<button class="chip' + (c.fecha === fechaSel ? ' activo' : '') +
+      '" onclick="elegirFecha(\'' + modo + '\',\'' + c.fecha + '\')">' +
+      '<span class="dia">' + esc(c.diaCorto) + '</span>' +
+      '<span class="num">' + c.diaMes + '</span>' +
+      '<span class="mes">' + esc(c.mesCorto) + '</span>' +
+      '<span class="punto">' + (tieneElegida ? '●' : '') + '</span></button>';
+  }).join('');
+  document.getElementById(idFechas).innerHTML = chips;
+
+  var yaReservadas = {};
+  if (modo === 'extra' && compraCodigo) {
+    compraCodigo.reservas.forEach(function (r) {
+      if (r.estado === 'Reservada') yaReservadas[r.claseId] = true;
+    });
+  }
+  var filas = catalogo.clases
+    .filter(function (c) { return c.fecha === fechaSel; })
+    .map(function (c) {
+      var elegida = !!elegidas[c.id];
+      var llena = c.cuposLibres <= 0;
+      var deshabilitada = c.pasada || llena || yaReservadas[c.id];
+      var cuposTexto = c.pasada ? 'Ya pasó'
+        : yaReservadas[c.id] ? 'Ya la tienes reservada'
+        : llena ? 'Completa'
+        : c.cuposLibres + ' de ' + catalogo.cupoPorClase + ' cupos libres';
+      return '<button class="clase' + (elegida ? ' elegida' : '') + '"' +
+        (deshabilitada && !elegida ? ' disabled' : '') +
+        ' onclick="alternarClase(\'' + modo + '\',\'' + c.id + '\')">' +
+        '<span class="hora">' + esc(c.hora) + '</span>' +
+        '<span class="info"><span class="nombre">' + esc(c.clase) + '</span>' +
+        '<div class="cupos' + (!llena && c.cuposLibres <= 5 && !c.pasada ? ' pocos' : '') + '">' +
+        cuposTexto + '</div></span>' +
+        '<span class="check">' + (elegida ? '✓' : '') + '</span></button>';
+    }).join('');
+  document.getElementById(idClases).innerHTML = filas ||
+    '<p class="ayuda">No hay clases este día.</p>';
+}
+
+function elegirFecha(modo, fecha) {
+  if (modo === 'compra') {
+    fechaElegida = fecha;
+    dibujarSelectorClases('fechas', 'clases', fechaElegida, clasesElegidas, 'compra');
+  } else {
+    fechaExtra = fecha;
+    dibujarSelectorClases('fechas-extra', 'clases-extra', fechaExtra, clasesExtra, 'extra');
+  }
+}
+
+function alternarClase(modo, id) {
+  var elegidas = modo === 'compra' ? clasesElegidas : clasesExtra;
+  if (elegidas[id]) {
+    delete elegidas[id];
+  } else {
+    var maximo = modo === 'compra'
+      ? (planElegido ? planElegido.creditos : 0)
+      : (compraCodigo ? compraCodigo.saldo : 0);
+    if (Object.keys(elegidas).length >= maximo) {
+      mostrarError(modo === 'compra' ? 'error-reserva' : 'error-codigo',
+        modo === 'compra'
+          ? 'Tu plan incluye ' + maximo + ' clase(s). Para elegir más, cambia de plan o desmarca una.'
+          : 'Te quedan ' + maximo + ' clase(s) en tu saldo. Desmarca una para cambiarla.');
+      return;
+    }
+    elegidas[id] = true;
+  }
+  if (modo === 'compra') {
+    mostrarError('error-reserva', '');
+    dibujarSelectorClases('fechas', 'clases', fechaElegida, clasesElegidas, 'compra');
+    actualizarBotonReserva();
+  } else {
+    mostrarError('error-codigo', '');
+    dibujarSelectorClases('fechas-extra', 'clases-extra', fechaExtra, clasesExtra, 'extra');
+    actualizarBotonExtra();
+  }
+}
+
+function actualizarBotonReserva() {
+  var boton = document.getElementById('btn-reservar');
+  var n = Object.keys(clasesElegidas).length;
+  var ayuda = document.getElementById('ayuda-clases');
+  if (!planElegido) {
+    boton.disabled = true;
+    boton.textContent = 'Elige tu plan y tus clases';
+    ayuda.textContent = 'Primero elige tu plan.';
+    return;
+  }
+  ayuda.textContent = 'Puedes elegir hasta ' + planElegido.creditos +
+    ' clase(s). Elegidas: ' + n + '. El resto lo reservas después con tu código.';
+  boton.disabled = n < 1;
+  boton.textContent = n < 1
+    ? 'Elige al menos una clase'
+    : 'Reservar ' + n + (n === 1 ? ' clase' : ' clases') + ' · S/ ' + precioPlan(planElegido);
+}
+
+// ------------------------------------------------------------- reserva
+function enviarReserva(confirmarInvitado) {
+  mostrarError('error-reserva', '');
+  document.getElementById('confirmar-invitado').innerHTML = '';
+  var datos = {
+    nombre: document.getElementById('nombre').value.trim(),
+    dni: document.getElementById('dni').value.trim(),
+    celular: document.getElementById('celular').value.trim(),
+    email: document.getElementById('correo').value.trim(),
+    tipo: tipo,
+    planId: planElegido ? planElegido.id : '',
+    claseIds: Object.keys(clasesElegidas),
+    confirmarInvitado: !!confirmarInvitado,
+    promo: document.getElementById('promo').value.trim()
+  };
+  if (!document.getElementById('salud').checked) {
+    mostrarError('error-reserva',
+      'Marca la casilla de salud y política de cancelación para continuar.');
+    return;
+  }
+  var boton = document.getElementById('btn-reservar');
+  boton.disabled = true;
+  boton.textContent = 'Reservando…';
+  llamar('createPurchase', [datos], function (resp) {
+    if (resp.ok) {
+      clasesElegidas = {};
+      dibujarConfirmacion(resp);
+      cargarCatalogo();
+      return;
+    }
+    actualizarBotonReserva();
+    if (resp.codigoError === 'SOCIO_NO_ENCONTRADO') {
+      document.getElementById('confirmar-invitado').innerHTML =
+        '<div class="aviso"><b>No encontramos tu DNI en la lista de socios de Playa Blanca.</b><br>' +
+        'El precio de socio es S/ ' + resp.precioSocio + ' y el de invitado S/ ' +
+        resp.precioInvitado + '. ¿Quieres seguir como invitado?</div>' +
+        '<button class="cta naranja" onclick="enviarReserva(true)">' +
+        'Sí, seguir como invitado · S/ ' + resp.precioInvitado + '</button>' +
+        '<button class="cta secundario" style="margin-top:10px" ' +
+        'onclick="document.getElementById(\'confirmar-invitado\').innerHTML=\'\';' +
+        'document.getElementById(\'dni\').focus()">Revisar mi DNI</button>';
+      document.getElementById('confirmar-invitado').scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    mostrarError('error-reserva', resp.error);
+  }, function (mensaje) {
+    actualizarBotonReserva();
+    mostrarError('error-reserva', mensaje);
+  });
+}
+
+function bloqueYape(numero, titular, codigo) {
+  return '<div class="yape-box">' +
+    '<span class="yape-logo">yape</span>' +
+    '<p class="yape-titulo">Paga por Yape aquí</p>' +
+    '<div class="yape-numero">' + esc(numero) + '</div>' +
+    '<div class="yape-titular">A nombre de ' + esc(titular) + '</div>' +
+    '<p class="yape-nota">Escribe tu código ' + esc(codigo) + ' en la nota del Yape</p>' +
+    '<button class="yape-copiar" onclick="copiarYape(this,\'' + esc(numero) + '\')">Copiar número</button>' +
+    '</div>';
+}
+function copiarYape(boton, numero) {
+  function listo() { boton.textContent = '¡Copiado!'; setTimeout(function () { boton.textContent = 'Copiar número'; }, 2000); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(numero).then(listo, listo);
+  } else { listo(); }
+}
+
+function dibujarConfirmacion(resp) {
+  document.getElementById('panel-reservar').classList.add('oculto');
+  document.getElementById('panel-codigo').classList.add('oculto');
+  var panel = document.getElementById('panel-confirmacion');
+  panel.classList.remove('oculto');
+  var wa = String(resp.whatsapp || '').replace(/\D/g, '');
+  var enlaceWa = wa && wa !== 'COMPLETAR'
+    ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent(
+        'Hola, soy ' + resp.nombre + '. Mi código es ' + resp.codigo +
+        ' y envío mi constancia de Yape.')
+    : '';
+  panel.innerHTML =
+    '<h2>¡Reserva recibida!</h2>' +
+    (resp.marchaBlanca
+      ? '<p class="ayuda">Tu clase gratis de marcha blanca ya está confirmada. No tienes que pagar nada.</p>'
+      : '<p class="ayuda">Tu cupo está apartado. Para asegurarlo, paga por Yape y ' +
+        'envía la constancia por WhatsApp indicando tu código.</p>') +
+    '<div class="tarjeta">' +
+      '<p class="ayuda" style="text-align:center;margin:0">Tu código de reserva</p>' +
+      '<div class="codigo-grande">' + esc(resp.codigo) + '</div>' +
+      '<div class="dato"><span>Plan</span><b>' + esc(resp.plan) + ' · ' + esc(resp.tipo) + '</b></div>' +
+      (resp.marchaBlanca
+        ? '<div class="dato"><span>Monto</span><b>Gratis · MARCHA BLANCA</b></div>'
+        : '<div class="dato"><span>Monto a pagar</span><b>S/ ' + resp.monto + '</b></div>' +
+          '<div class="dato"><span>Paga hasta</span><b>' + esc(resp.vencePagoTexto) + '</b></div>') +
+      (resp.marchaBlanca ? '' : bloqueYape(resp.yapeNumero, resp.yapeTitular, resp.codigo)) +
+      (resp.saldo > 0
+        ? '<div class="dato"><span>Clases por reservar</span><b>' + resp.saldo +
+          ' con tu código</b></div>' : '') +
+    '</div>' +
+    '<div class="tarjeta"><b style="color:var(--navy)">Tus clases</b>' +
+      resp.clases.map(function (c) {
+        return '<div class="reserva-item"><div class="info">' +
+          '<div class="nombre">' + esc(c.clase) + '</div>' +
+          '<div class="detalle">' + esc(c.fechaLarga) + ' · ' + esc(c.hora) + '</div></div></div>';
+      }).join('') +
+    '</div>' +
+    (enlaceWa && !resp.marchaBlanca
+      ? '<a class="cta naranja" style="text-align:center;text-decoration:none" href="' +
+        enlaceWa + '" target="_blank" rel="noopener">Enviar constancia por WhatsApp</a>'
+      : '') +
+    '<p class="ayuda" style="margin-top:14px;text-align:center">' +
+    (resp.correoEnviado
+      ? 'También te enviamos estos datos por correo.'
+      : 'Guarda tu código: el correo de confirmación no pudo enviarse.') +
+    (resp.marchaBlanca ? '' : ' Cuando confirmemos tu pago te llegará otro correo.') + '</p>' +
+    '<button class="cta secundario" onclick="mostrarTab(\'codigo\');' +
+    'document.getElementById(\'codigo\').value=\'' + esc(resp.codigo) + '\'">' +
+    'Ver mi reserva con mi código</button>';
+  window.scrollTo(0, 0);
+}
+
+// ------------------------------------------------------------- tab código
+function buscarCodigo() {
+  mostrarError('error-codigo', '');
+  var boton = document.getElementById('btn-buscar');
+  boton.disabled = true;
+  boton.textContent = 'Buscando…';
+  llamar('getPurchaseByCode', [
+    document.getElementById('codigo').value,
+    document.getElementById('dni-codigo').value
+  ], function (resp) {
+    boton.disabled = false;
+    boton.textContent = 'Ver mi reserva';
+    if (!resp.ok) { mostrarError('error-codigo', resp.error); return; }
+    compraCodigo = resp.compra;
+    clasesExtra = {};
+    dibujarDetalleCodigo();
+  }, function (mensaje) {
+    boton.disabled = false;
+    boton.textContent = 'Ver mi reserva';
+    mostrarError('error-codigo', mensaje);
+  });
+}
+
+function dibujarDetalleCodigo() {
+  if (!compraCodigo) return;
+  var c = compraCodigo;
+  var estadoPago = c.pago === 'Pagado' ? 'Pagado ✓'
+    : c.pago === 'Pendiente' ? 'Pendiente de pago'
+    : c.pago;
+  var html =
+    '<div class="tarjeta" style="margin-top:18px">' +
+      '<div class="dato"><span>Código</span><b>' + esc(c.codigo) + '</b></div>' +
+      '<div class="dato"><span>Nombre</span><b>' + esc(c.nombre) + '</b></div>' +
+      '<div class="dato"><span>Plan</span><b>' + esc(c.plan) + ' · ' + esc(c.tipo) + '</b></div>' +
+      '<div class="dato"><span>Pago</span><b>' + esc(estadoPago) + ' · S/ ' + c.monto + '</b></div>' +
+      (c.pago === 'Pendiente'
+        ? '<div class="dato"><span>Paga hasta</span><b>' + esc(c.vencePagoTexto) + '</b></div>' +
+          bloqueYape(c.yapeNumero, c.yapeTitular, c.codigo)
+        : '') +
+      '<p class="saldo" style="margin:14px 0 0">Te quedan <b>' + c.saldo +
+      '</b> clase(s) por reservar</p>' +
+    '</div>';
+
+  html += '<h2>Tus clases</h2><div class="tarjeta">' +
+    (c.reservas.length ? c.reservas.map(function (r) {
+      var etiqueta = r.estado === 'Reservada'
+        ? (r.pasada ? '<span class="etiqueta cancelada">Realizada</span>'
+                    : '<span class="etiqueta">Reservada</span>')
+        : '<span class="etiqueta ' + r.estado.toLowerCase() + '">' + esc(r.estado) + '</span>';
+      return '<div class="reserva-item"><div class="info">' +
+        '<div class="nombre">' + esc(r.clase) + '</div>' +
+        '<div class="detalle">' + esc(r.fechaLarga) + ' · ' + esc(r.hora) + '</div></div>' +
+        etiqueta +
+        (r.puedeCancelar
+          ? '<button class="btn-cancelar" onclick="cancelarClase(this,\'' + r.claseId +
+            '\',\'' + esc(r.clase) + '\')">Cancelar</button>' : '') +
+        '</div>';
+    }).join('') : '<p class="ayuda" style="margin:0">Todavía no tienes clases reservadas.</p>') +
+    '</div>';
+
+  if (c.pago === 'Pendiente') {
+    html += '<div class="aviso">Cuando confirmemos tu pago podrás reservar el resto ' +
+      'de tus clases desde aquí con tu código.</div>';
+  } else if (c.pago === 'Pagado' && c.saldo > 0) {
+    html += '<h2>Reservar más clases</h2>' +
+      '<p class="ayuda">Elige hasta ' + c.saldo + ' clase(s). Válidas hasta el 28 de febrero.</p>' +
+      '<div class="fechas" id="fechas-extra"></div>' +
+      '<div id="clases-extra"></div>' +
+      '<button class="cta" id="btn-extra" onclick="reservarMas()" disabled>Elige tus clases</button>';
+  }
+  document.getElementById('detalle-codigo').innerHTML = html;
+  if (c.pago === 'Pagado' && c.saldo > 0) {
+    if (!fechaExtra) fechaExtra = primeraFechaDisponible();
+    dibujarSelectorClases('fechas-extra', 'clases-extra', fechaExtra, clasesExtra, 'extra');
+    actualizarBotonExtra();
+  }
+}
+
+function actualizarBotonExtra() {
+  var boton = document.getElementById('btn-extra');
+  if (!boton) return;
+  var n = Object.keys(clasesExtra).length;
+  boton.disabled = n < 1;
+  boton.textContent = n < 1 ? 'Elige tus clases'
+    : 'Reservar ' + n + (n === 1 ? ' clase' : ' clases') + ' de mi saldo';
+}
+
+function reservarMas() {
+  mostrarError('error-codigo', '');
+  var boton = document.getElementById('btn-extra');
+  boton.disabled = true;
+  boton.textContent = 'Reservando…';
+  llamar('bookMore', [
+    document.getElementById('codigo').value,
+    document.getElementById('dni-codigo').value,
+    Object.keys(clasesExtra)
+  ], function (resp) {
+    if (!resp.ok) {
+      mostrarError('error-codigo', resp.error);
+      actualizarBotonExtra();
+      return;
+    }
+    compraCodigo = resp.compra;
+    clasesExtra = {};
+    dibujarDetalleCodigo();
+    cargarCatalogo();
+  }, function (mensaje) {
+    mostrarError('error-codigo', mensaje);
+    actualizarBotonExtra();
+  });
+}
+
+function cancelarClase(boton, claseId, nombreClase) {
+  if (!boton.dataset.confirmando) {
+    boton.dataset.confirmando = '1';
+    boton.textContent = '¿Segura? Toca de nuevo';
+    setTimeout(function () {
+      if (boton.isConnected) { delete boton.dataset.confirmando; boton.textContent = 'Cancelar'; }
+    }, 5000);
+    return;
+  }
+  boton.disabled = true;
+  boton.textContent = 'Cancelando…';
+  mostrarError('error-codigo', '');
+  llamar('cancelReservation', [
+    document.getElementById('codigo').value,
+    document.getElementById('dni-codigo').value,
+    claseId
+  ], function (resp) {
+    if (!resp.ok) { mostrarError('error-codigo', resp.error); return; }
+    compraCodigo = resp.compra;
+    dibujarDetalleCodigo();
+    cargarCatalogo();
+  }, function (mensaje) {
+    mostrarError('error-codigo', mensaje);
+  });
+}
+
+cargarCatalogo();
+</script>
+</body>
+</html>
