@@ -218,7 +218,7 @@
   <div id="app" class="oculto">
     <div class="tabs">
       <button id="tab-reservar" class="activa" onclick="mostrarTab('reservar')">Reservar</button>
-      <button id="tab-codigo" onclick="mostrarTab('codigo')">Tengo un código</button>
+      <button id="tab-codigo" onclick="mostrarTab('codigo')">Mi reserva</button>
     </div>
 
     <!-- ============ TAB RESERVAR ============ -->
@@ -282,13 +282,11 @@
 
     <!-- ============ TAB CÓDIGO ============ -->
     <div id="panel-codigo" class="oculto">
-      <h2>Tu código de reserva</h2>
-      <p class="ayuda">Escribe el código que te llegó por correo (ej. PP-XXXX) y tu DNI
-      para ver tu saldo, reservar más clases o cancelar. Si no tienes tu código, escribe solo tu DNI.</p>
+      <h2>Tu reserva</h2>
+      <p class="ayuda">Escribe tu DNI para ver tu saldo, reservar más clases o cancelar.</p>
       <div class="tarjeta">
-        <label class="campo" for="codigo" style="margin-top:0">Código (opcional)</label>
-        <input type="text" id="codigo" placeholder="PP-XXXX" style="text-transform:uppercase">
-        <label class="campo" for="dni-codigo">DNI</label>
+        <input type="hidden" id="codigo">
+        <label class="campo" for="dni-codigo" style="margin-top:0">DNI</label>
         <input type="text" id="dni-codigo" inputmode="numeric" maxlength="12" placeholder="8 dígitos">
       </div>
       <div id="error-codigo"></div>
