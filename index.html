@@ -346,7 +346,6 @@ function cargarCatalogo() {
     catalogo = datos;
     /* logo de marca fijo en el HTML */
     document.getElementById('eyebrow').textContent = datos.eyebrow + ' · ' + datos.lugar;
-    document.getElementById('titulo').textContent = datos.titulo;
     document.getElementById('subtitulo').textContent = datos.fechasTexto;
     if (!fechaElegida) fechaElegida = primeraFechaDisponible();
     if (!fechaExtra) fechaExtra = fechaElegida;
